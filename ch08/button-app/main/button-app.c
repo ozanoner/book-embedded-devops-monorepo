@@ -16,7 +16,7 @@
 static const char *LOG_TAG = "app";
 static const char *WIFI_SSID = CONFIG_DEVOPS_WIFI_SSID;
 static const char *WIFI_PASS = CONFIG_DEVOPS_WIFI_PWD;
-static const int APP_BUTTON_GPIO = 9;
+static const int APP_BUTTON_GPIO = 0;
 
 static button_handle_t app_button = NULL;
 
