@@ -13,6 +13,9 @@ sdkconfig.old
 managed_components/
 dependencies.lock
 
+# chapter 8 commits its component lock, the text tells the reader to do it
+!ch08/button-app/dependencies.lock
+
 # scratch and logs
 tmp/
 log/
