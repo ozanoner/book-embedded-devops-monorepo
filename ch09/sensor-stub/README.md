@@ -37,8 +37,8 @@ Press and hold the BOOT button (GPIO9) to switch between normal and stress mode.
 Entering stress mode prints the table stored in `main/stress.c`, then the stub sends
 temperature reports without being polled at 100, 200, 400, 800 and 1400 frames per
 second, 10 seconds each. Polls from the application are still answered while it
-streams, and the stream is not logged. After the last step it returns to normal mode
-on its own; holding the button again cancels stress mode at any time.
+streams. After the last step it returns to normal mode on its own; holding the button again cancels
+stress mode at any time.
 
 ## Build and flash
 
@@ -48,9 +48,7 @@ idf.py build
 idf.py -p /dev/ttyUSB1 flash monitor
 ```
 
-There is nothing to configure. In normal mode the stub only replies to polls; a single
-click of the BOOT button switches to fault injection mode and a long press switches to
-stress mode.
+There is nothing to configure. The stub never speaks on its own; it only replies.
 
 ## Check it without fan-app
 
