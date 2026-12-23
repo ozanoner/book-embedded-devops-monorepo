@@ -1,0 +1,5 @@
+*.bck
+.env
+gitlab-creds.txt
+tmp/
+workspace/

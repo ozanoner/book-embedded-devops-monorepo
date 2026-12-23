@@ -1,0 +1,116 @@
+pipeline {
+  agent none
+  options { timestamps() }
+
+  environment {
+    IDF_IMAGE      = 'espressif/idf:v6.0'
+    REPO_URL       = 'ssh://git@gitlab.local/ozanoner/blinky.git'  
+    CREDENTIALS_ID = 'jenkins_local'                               
+    APP_DIR        = 'blinky'
+  }
+
+  stages {
+    stage('Build') {
+      matrix {
+        axes { axis { name 'TARGET'; values 'esp32', 'esp32c3' } }
+        agent {
+          docker {
+            image "${IDF_IMAGE}"
+            args '--init --network=local_cicd'
+          }
+        }
+        stages {
+          stage('Checkout') {
+            steps {
+              sh 'mkdir -p ~/.ssh && ssh-keyscan gitlab.local >> ~/.ssh/known_hosts 2>/dev/null || true'
+              checkout([$class: 'GitSCM',
+                userRemoteConfigs: [[
+                  url: env.REPO_URL,
+                  credentialsId: env.CREDENTIALS_ID,
+                  refspec: '+refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*'
+                ]],
+                branches: [[name: '*/main']],  
+                extensions: [
+                  [$class: 'CloneOption', shallow: true, noTags: false, depth: 1],
+                  [$class: 'PruneStaleBranch']
+                ]
+              ])
+            }
+          }
+          stage('Configure') {
+            steps {
+              dir("${APP_DIR}") {
+                sh '. /opt/esp/idf/export.sh && idf.py set-target ${TARGET}'
+              }
+            }
+          }
+          stage('Build firmware') {
+            steps {
+              dir("${APP_DIR}") {
+                sh '. /opt/esp/idf/export.sh && idf.py build'
+              }
+              sh """
+                mkdir -p artifacts/${TARGET}
+                cp ${APP_DIR}/build/bootloader/bootloader.bin artifacts/${TARGET}/
+                cp ${APP_DIR}/build/partition_table/partition-table.bin artifacts/${TARGET}/
+                cp ${APP_DIR}/build/${APP_DIR}.bin artifacts/${TARGET}/
+                cp ${APP_DIR}/build/flash_args artifacts/${TARGET}/flash_args
+              """
+              stash name: "fw-${TARGET}", includes: "artifacts/${TARGET}/**"
+              archiveArtifacts artifacts: "artifacts/${TARGET}/**", fingerprint: true
+            }
+          }
+
+         
+        }
+      }
+    }
+
+    stage('Flash') {
+      agent {
+        docker {
+          image "${IDF_IMAGE}"
+          args '--init --network=local_cicd --entrypoint="" --privileged -v /dev:/dev -u 0:0'
+        }
+      }
+      steps {
+        unstash 'fw-esp32'
+        unstash 'fw-esp32c3'
+        sh '''
+          set -e
+          . /opt/esp/idf/export.sh
+          echo "Flashing esp32..."
+          cd artifacts/esp32
+          esptool.py --chip esp32 -b 460800 --before default_reset --after hard_reset write_flash "@flash_args" > ../esp32_flash_log.txt 2>&1 || true
+          cd -
+
+          echo "Flashing esp32c3..."
+          cd artifacts/esp32c3
+          esptool.py --chip esp32c3 -b 460800 --before default_reset --after hard_reset write_flash "@flash_args" > ../esp32c3_flash_log.txt 2>&1 || true
+        '''
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'artifacts/*_flash_log.txt', allowEmptyArchive: true
+        }
+      }
+    }
+
+    stage('Deploy') {
+      when {
+        expression { return false }
+      }
+      agent { docker { image "${IDF_IMAGE}"; args '--init --network=local_cicd' } }
+      steps {
+        unstash 'fw-esp32'
+        unstash 'fw-esp32c3'
+        sh 'echo "Signing & deploying..."'
+      }
+    }
+  }
+
+  post {
+    success { echo 'Pipeline finished successfully.' }
+    failure { echo 'Pipeline failed.' }
+  }
+}
