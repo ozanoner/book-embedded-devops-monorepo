@@ -1,0 +1,51 @@
+
+name: chapter10-devops
+
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.0.3-ce.0
+    container_name: gitlab
+    restart: unless-stopped
+    hostname: "gitlab.local"
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://localhost'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2222
+        nginx['redirect_http_to_https'] = false
+    ports:
+      - "8000:80"     
+      - "8443:443"
+      - "2222:22"
+    volumes:
+      - "${HOME}/gitlab/config:/etc/gitlab"
+      - "${HOME}/gitlab/logs:/var/log/gitlab"
+      - "${HOME}/gitlab/data:/var/opt/gitlab"
+    shm_size: "256m"
+    networks:
+      - local_cicd
+
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jenkins
+    restart: unless-stopped
+    user: root
+    environment:
+      - JENKINS_OPTS=--prefix=/jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - "${HOME}/jenkins/home:/var/jenkins_home"
+      - "${HOME}/jenkins/.ssh:/root/.ssh:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "/dev:/dev"
+    networks:
+      - local_cicd
+
+networks:
+  local_cicd:
+    name: local_cicd
+    driver: bridge
+
