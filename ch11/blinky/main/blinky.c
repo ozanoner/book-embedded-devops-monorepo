@@ -77,6 +77,7 @@ static void Blinky_dispatch(Blinky *const me, Event const *const e)
         AppBSP_toggle_green();
         me->green_is_on = !me->green_is_on;
         ESP_LOGI(TAG, "Green LED: %s", me->green_is_on ? "ON" : "OFF");
+        print_memory_info();
         break;
 
     default:

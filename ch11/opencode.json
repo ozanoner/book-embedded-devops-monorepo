@@ -1,0 +1,43 @@
+{
+  "mcp": {
+    "servers": {
+      "espressif-engineering": {
+        "type": "remote",
+        "url": "https://ts-mcp.espressif.com/mcp"
+      },
+      "espressif-documentation": {
+        "type": "remote",
+        "url": "https://mcp.espressif.com/docs"
+      },
+      "esp-component-registry": {
+        "type": "remote",
+        "url": "https://components.espressif.com/mcp"
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_TOKEN}"
+        }
+      }
+    }
+  },
+  "model": "openrouter/particle-ai/particle-1:free",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git push * main*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * HEAD:main*", "effect": "deny" },
+    { "action": "shell", "resource": "rmdir *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -r*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -R*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "*managed_components*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/opt/esp/*", "effect": "allow" },
+    { "action": "read", "resource": "/opt/esp/*", "effect": "allow" },
+    { "action": "edit", "resource": "/opt/esp/*", "effect": "deny" }
+  ]
+}
