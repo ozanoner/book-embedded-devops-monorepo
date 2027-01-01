@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/ozanoner/embedded-devops-ch11",
+      "revision": "70d55ed83594e6b639fec97772522ceb000d15de"
+    },
+    "locale": "en",
+    "output": "docs/architecture.html",
+    "quality_profile": "showcase",
+    "title": "Blinky firmware architecture"
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "app_main",
+      "sublabel": "Blinky startup",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 36,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "button",
+      "type": "external",
+      "icon": "tool",
+      "label": "Pushbutton",
+      "sublabel": "GPIO 22, active low",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "blinky/main/app_bsp_esp32.c",
+          "line": 6,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "type": "backend",
+      "icon": "sync",
+      "label": "Button driver",
+      "sublabel": "iot_button single click",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "blinky/main/app_bsp_button.c",
+          "line": 10,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "blinky",
+      "type": "backend",
+      "icon": "bot",
+      "label": "Blinky active object",
+      "sublabel": "FreeAct dispatch",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 61,
+          "end_line": 94
+        }
+      ]
+    },
+    {
+      "id": "bsp",
+      "type": "backend",
+      "icon": "server",
+      "label": "ESP32 BSP",
+      "sublabel": "GPIO LED toggles",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "blinky/main/app_bsp_esp32.c",
+          "line": 11,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "heap",
+      "type": "backend",
+      "icon": "chart",
+      "label": "Heap logger",
+      "sublabel": "Free 8-bit DRAM",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 30,
+          "end_line": 34
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "button",
+      "to": "driver",
+      "label": "Press",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "blinky/main/app_bsp_button.c",
+          "line": 10,
+          "end_line": 18
+        }
+      ],
+      "id": "edge-7daeb84fe84b9e03b1dd"
+    },
+    {
+      "from": "driver",
+      "to": "blinky",
+      "label": "SINGLE_CLICK callback",
+      "citations": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 88,
+          "end_line": 94
+        }
+      ],
+      "id": "edge-706faa166befbdd05e82"
+    },
+    {
+      "from": "entry",
+      "to": "blinky",
+      "label": "Active_start",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 44,
+          "end_line": 50
+        }
+      ],
+      "id": "edge-f2a24f907b73e80c3678"
+    },
+    {
+      "from": "entry",
+      "to": "bsp",
+      "label": "AppBSP_init",
+      "citations": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 41,
+          "end_line": 41
+        }
+      ],
+      "id": "edge-a2fc04fd53f3663728ba"
+    },
+    {
+      "from": "blinky",
+      "to": "bsp",
+      "label": "toggle LEDs",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 76,
+          "end_line": 81
+        }
+      ],
+      "id": "edge-f2f77ded6def9e054363"
+    },
+    {
+      "from": "blinky",
+      "to": "heap",
+      "label": "log on click",
+      "citations": [
+        {
+          "path": "blinky/main/blinky.c",
+          "line": 80,
+          "end_line": 80
+        }
+      ],
+      "id": "edge-de5d24aaf5c8c021c562"
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "grid"
+  }
+}
